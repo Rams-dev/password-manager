@@ -1,26 +1,45 @@
 import { useState } from "react"
 import { useFormStatus } from "react-dom";
 import Register from "./register";
+import supabase from "../utils/supabase";
+import { encrypt } from "../utils/encript";
+import Alert from "./alerts";
 
-export default function Login({isLoading, handleLogin, handleSignUp}) {
+
+
+export default function Login({isLoading, handleLogin}) {
     const [isLoadingRegister, setisLoadingRegister] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [isActiveAlert, setisActiveAlert] = useState(false);
+    const [alertTxt, setAlertTxt] = useState('');
+    const [typeAlert, setTypeAlert] = useState('');
 
 
-    function handleRegister(data){
+    async function handleRegister(body){
         setisLoadingRegister(true);
-        console.log(data);
-        container.classList.remove("right-panel-active")
+        
+        const {data, error} = await supabase.auth.signUp(body)
+        if(error){
+            setisActiveAlert(true)
+            setAlertTxt(error.message)
+            setTypeAlert('danger')
+        }
+        else if(data){
+            setisActiveAlert(true)
+            setAlertTxt("Usuario creado con éxito")
+            container.classList.remove("right-panel-active")
+            setTypeAlert('success')
+        }
+        setisLoadingRegister(false)
         
     }
 
     return (
         <>
+            <Alert message={alertTxt} type={typeAlert} isActive={isActiveAlert}/>
             <div className="container" id="container">
-                
                 <Register isLoading={isLoadingRegister} onRegisterState={handleRegister}/>
-                
                 <div className="form-container sign-in-container">
                     <form onSubmit={handleLogin} >
                         <h1>Login</h1>
